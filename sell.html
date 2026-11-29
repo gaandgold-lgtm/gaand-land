@@ -11,6 +11,7 @@
 <meta property="og:url" content="https://land.gaandgold.co.kr/sell.html">
 <meta property="og:image" content="https://land.gaandgold.co.kr/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://land.gaandgold.co.kr/sell.html">
 <link rel="stylesheet" href="style.css">
 <style>
 body{font-size:19px;padding-bottom:110px}
@@ -78,6 +79,7 @@ footer{font-size:14px}
 
   <section class="step dim" id="s2" aria-labelledby="q2">
     <p class="q" id="q2"><label for="addr" style="display:flex;align-items:center"><span class="num">2</span>어느 집인가요?</label></p>
+    <p class="hint" id="cxnote" hidden></p>
     <input id="addr" type="text" placeholder="예) 파크메종 101동 1203호" autocomplete="street-address">
     <p class="hint">아파트 이름이나 주소만 적어도 돼요.</p>
     <p class="err" id="err2" role="alert"></p>
@@ -112,7 +114,10 @@ var ua=navigator.userAgent||'',isIOS=/iPhone|iPad|iPod/.test(ua);
 var inApp=/Instagram|FBAN|FBAV|KAKAOTALK|NAVER|Line\/|DaumApps|BAND/i.test(ua);
 if(inApp)document.getElementById('inapp').hidden=false;
 var deal='';function $(id){return document.getElementById(id)}
-function text(){return '[가앤 집 내놓기]\n'+(deal||'(선택 안 함)')+'\n집: '+($('addr').value.trim()||'(안 적음)')+'\n희망가: '+($('price').value.trim()||'상담 후 결정')}
+var cx='';try{cx=(new URLSearchParams(location.search).get('complex')||'').trim().slice(0,40)}catch(e){}
+if(cx){var nb=$('cxnote');nb.hidden=false;nb.textContent=cx+'에서 오셨네요. 동·호수만 더 적어주시면 돼요.';$('addr').placeholder='예) 101동 1203호'}
+function text(){var h=$('addr').value.trim();if(cx&&h.indexOf(cx)<0)h=(h?cx+' '+h:cx);
+  return '[가앤 집 내놓기]\n'+(cx?'단지: '+cx+'\n':'')+(deal||'(선택 안 함)')+'\n집: '+(h||'(안 적음)')+'\n희망가: '+($('price').value.trim()||'상담 후 결정')}
 function upd(){$('send').href='sms:01081868816'+(isIOS?'&':'?')+'body='+encodeURIComponent(text())}
 function open(n){for(var i=1;i<=3;i++){var s=$('s'+i);s.classList.toggle('on',i===n);s.classList.toggle('dim',i>n)}
   var t=$('s'+n);if(t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'});
@@ -122,14 +127,14 @@ document.querySelectorAll('.choices button').forEach(function(b){b.addEventListe
   deal=b.getAttribute('data-v');upd();open(2)})});
 $('next2').addEventListener('click',function(){
   if(!deal){open(1);return}
-  if(!$('addr').value.trim()){$('err2').textContent='집 이름이나 주소를 적어주세요';$('addr').focus();return}
+  if(!$('addr').value.trim()&&!cx){$('err2').textContent='집 이름이나 주소를 적어주세요';$('addr').focus();return}
   $('err2').textContent='';upd();open(3)});
 $('addr').addEventListener('input',upd);$('price').addEventListener('input',upd);
 $('addr').addEventListener('keydown',function(e){if(e.key==='Enter')$('next2').click()});
 $('price').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('price').blur()}});
 $('send').addEventListener('click',function(e){
   if(!deal){e.preventDefault();open(1);return}
-  if(!$('addr').value.trim()){e.preventDefault();open(2);$('err2').textContent='집 이름이나 주소를 적어주세요';return}
+  if(!$('addr').value.trim()&&!cx){e.preventDefault();open(2);$('err2').textContent='집 이름이나 주소를 적어주세요';return}
   upd()},true);
 $('copy').addEventListener('click',function(){var t=text(),x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(x);
   if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){});this.textContent='✅ 복사됐어요 · 문자에 붙여넣어 010-8186-8816으로 보내주세요'});

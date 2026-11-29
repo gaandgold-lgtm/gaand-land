@@ -1,3 +1,18 @@
 User-agent: *
 Allow: /
+# 내부 도구 · 앱 설치 · 테스트 페이지는 검색에서 제외
+Disallow: /admin.html
+Disallow: /callcard.html
+Disallow: /callcard-guide.html
+Disallow: /chrome-test.html
+Disallow: /routine.html
+Disallow: /send.html
+Disallow: /app.html
+Disallow: /act.html
+Disallow: /gaand-app.html
+Disallow: /vgapp.html
+Disallow: /callback-app/
+Disallow: /routine-app/
+Disallow: /signing/
+
 Sitemap: https://land.gaandgold.co.kr/sitemap.xml
