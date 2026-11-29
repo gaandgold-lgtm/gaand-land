@@ -53,7 +53,7 @@ footer{font-size:14px}
 <main class="wrap">
   <div class="hero">
     <h1>집 내놓기</h1>
-    <p>전화 한 통이면 끝나요. 문자로 하실 분은 아래 1·2·3만 하시면 돼요.</p>
+    <p id="lead">전화 한 통이면 끝나요. 문자로 하실 분은 아래 1·2·3만 하시면 돼요.</p>
   </div>
 
   <div class="notice" id="inapp" hidden>
@@ -79,9 +79,10 @@ footer{font-size:14px}
 
   <section class="step dim" id="s2" aria-labelledby="q2">
     <p class="q" id="q2"><label for="addr" style="display:flex;align-items:center"><span class="num">2</span>어느 집인가요?</label></p>
+    <p class="hint" id="knote" hidden></p>
     <p class="hint" id="cxnote" hidden></p>
     <input id="addr" type="text" placeholder="예) 파크메종 101동 1203호" autocomplete="street-address">
-    <p class="hint">아파트 이름이나 주소만 적어도 돼요.</p>
+    <p class="hint" id="ahint">아파트 이름이나 주소만 적어도 돼요.</p>
     <p class="err" id="err2" role="alert"></p>
     <button type="button" class="big" id="next2">다음 (3번으로) ▼</button>
   </section>
@@ -116,9 +117,15 @@ if(inApp)document.getElementById('inapp').hidden=false;
 var deal='';function $(id){return document.getElementById(id)}
 var cx='';try{cx=(new URLSearchParams(location.search).get('complex')||'').trim().slice(0,40)}catch(e){}
 if(cx){var nb=$('cxnote');nb.hidden=false;nb.textContent=cx+'에서 오셨네요. 동·호수만 더 적어주시면 돼요.';$('addr').placeholder='예) 101동 1203호'}
+var kind='',kmap={villa:'빌라·다세대',dagagu:'다가구·건물',sangga:'상가·건물'},
+kph={villa:'예) 숭의동 45-2, 3층',dagagu:'예) 숭의동 185-13, 3층 8가구',sangga:'예) 숭의동 123-4, 1층 점포'};
+try{var k=(new URLSearchParams(location.search).get('kind')||'').trim().slice(0,20);if(k)kind=kmap[k]||k}catch(e){}
+if(kind){$('lead').textContent=kind+' 접수로 오셨어요. 아래 1·2·3만 하시면 돼요.';
+  var kb=$('knote');kb.hidden=false;kb.textContent='유형: '+kind;
+  if(!cx){$('addr').placeholder=kph[k]||'예) 숭의동 123-4, 1층';$('ahint').textContent='주소와 층만 적어도 돼요.'}}
 function text(){var h=$('addr').value.trim();if(cx&&h.indexOf(cx)<0)h=(h?cx+' '+h:cx);
   var house=h===cx?'(동·호수 미입력)':(h||'(안 적음)');
-  return '[가앤 집 내놓기]\n'+(cx?'단지: '+cx+'\n':'')+(deal||'(선택 안 함)')+'\n집: '+house+'\n희망가: '+($('price').value.trim()||'상담 후 결정')}
+  return '[가앤 집 내놓기]\n'+(kind?'유형: '+kind+'\n':'')+(cx?'단지: '+cx+'\n':'')+(deal||'(선택 안 함)')+'\n'+(kind?'주소: ':'집: ')+house+'\n희망가: '+($('price').value.trim()||'상담 후 결정')}
 function upd(){$('send').href='sms:01081868816'+(isIOS?'&':'?')+'body='+encodeURIComponent(text())}
 function open(n){for(var i=1;i<=3;i++){var s=$('s'+i);s.classList.toggle('on',i===n);s.classList.toggle('dim',i>n)}
   var t=$('s'+n);if(t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'});
@@ -128,14 +135,14 @@ document.querySelectorAll('.choices button').forEach(function(b){b.addEventListe
   deal=b.getAttribute('data-v');upd();open(2)})});
 $('next2').addEventListener('click',function(){
   if(!deal){open(1);return}
-  if(!$('addr').value.trim()&&!cx){$('err2').textContent='집 이름이나 주소를 적어주세요';$('addr').focus();return}
+  if(!$('addr').value.trim()&&!cx){$('err2').textContent=(kind?'주소를 적어주세요':'집 이름이나 주소를 적어주세요');$('addr').focus();return}
   $('err2').textContent='';upd();open(3)});
 $('addr').addEventListener('input',upd);$('price').addEventListener('input',upd);
 $('addr').addEventListener('keydown',function(e){if(e.key==='Enter')$('next2').click()});
 $('price').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('price').blur()}});
 $('send').addEventListener('click',function(e){
   if(!deal){e.preventDefault();open(1);return}
-  if(!$('addr').value.trim()&&!cx){e.preventDefault();open(2);$('err2').textContent='집 이름이나 주소를 적어주세요';return}
+  if(!$('addr').value.trim()&&!cx){e.preventDefault();open(2);$('err2').textContent=(kind?'주소를 적어주세요':'집 이름이나 주소를 적어주세요');return}
   upd()},true);
 $('copy').addEventListener('click',function(){var t=text(),x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(x);
   if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){});this.textContent='✅ 복사됐어요 · 문자에 붙여넣어 010-8186-8816으로 보내주세요'});
