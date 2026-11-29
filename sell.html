@@ -192,10 +192,14 @@ $('send').addEventListener('click',function(e){
   upd()},true);
 /* 온라인 접수 */
 function srcTag(){var t='/sell.html';try{t=location.pathname+location.search}catch(e){}return t.slice(0,120)}
-function fields(){var f={};f[ENTRY.deal]=DEALMAP[deal]||deal;f[ENTRY.kind]=kindSel||'';f[ENTRY.addr]=fullAddr();
-  f[ENTRY.price]=$('price').value.trim();f[ENTRY.phone]=$('phone').value.trim();
-  f[ENTRY.memo]=$('memo').value.trim();f[ENTRY.src]=srcTag();
-  var out=[];for(var k in f)out.push(k+'='+encodeURIComponent(f[k]));return out.join('&')}
+function fields(){
+  /* 값이 없는 선택 항목은 아예 보내지 않는다 — 빈 값이 들어가면 구글 폼이 응답을 거절할 수 있음 */
+  var pairs=[[ENTRY.deal,DEALMAP[deal]||deal],[ENTRY.kind,kindSel||''],[ENTRY.addr,fullAddr()],
+    [ENTRY.price,$('price').value.trim()],[ENTRY.phone,$('phone').value.trim()],
+    [ENTRY.memo,$('memo').value.trim()],[ENTRY.src,srcTag()]];
+  var out=[];for(var i=0;i<pairs.length;i++){if(pairs[i][1]==='')continue;
+    out.push(pairs[i][0]+'='+encodeURIComponent(pairs[i][1]))}
+  return out.join('&')}
 /* no-cors fetch가 막히는 브라우저용: 숨은 iframe으로 구글 폼에 그대로 전송 */
 function iframePost(body){
   var fr=document.createElement('iframe');fr.name='gfframe'+Date.now();fr.style.display='none';document.body.appendChild(fr);
@@ -213,20 +217,23 @@ $('online').addEventListener('click',function(){
   this.disabled=true;this.textContent='접수 중…';var self=this;
   var body=fields();var sent=false;
   function ok(){done()}
-  function viaFetch(){if(sent)return;sent=true;
-    if(!window.fetch){viaIframe();return}
-    try{
-      var p=fetch(FORMACTION,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body,keepalive:true});
-      if(p&&p.then){p.then(function(){ok()},function(){viaIframe()});return}
-    }catch(e){}
-    viaIframe()
-  }
-  function viaIframe(){if(sent)return;sent=true;
-    try{iframePost(body)}catch(e){ok();return}
+  /* 숨은 iframe 양식 POST가 본선 — 브라우저가 실제 양식 전송과 같은 방식(application/x-www-form-urlencoded)으로 보낸다. */
+  function viaIframe(){
+    if(sent)return;
+    try{iframePost(body);sent=true}catch(e){viaFetch();return}
     setTimeout(function(){self.disabled=false;self.textContent='✅ 접수하기'},1500);
     setTimeout(ok,1600)
   }
-  viaFetch();
+  function viaFetch(){
+    if(sent)return;sent=true;
+    if(!window.fetch){ok();return}
+    try{
+      var p=fetch(FORMACTION,{method:'POST',mode:'no-cors',credentials:'omit',body:body,keepalive:true});
+      if(p&&p.then){p.then(ok,ok);return}
+    }catch(e){}
+    ok()
+  }
+  viaIframe();
 });
 $('again').addEventListener('click',function(){$('done').hidden=true;for(var i=1;i<=3;i++)$('s'+i).hidden=false;open(3)});
 $('copy').addEventListener('click',function(){var t=text(),x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(x);
