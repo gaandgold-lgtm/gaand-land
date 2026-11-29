@@ -211,16 +211,21 @@ function done(){for(var i=1;i<=3;i++)$('s'+i).hidden=true;
 $('online').addEventListener('click',function(){
   if(!check2())return;
   this.disabled=true;this.textContent='접수 중…';var self=this;
-  var body=fields();var fell=false;
+  var body=fields();var sent=false;
   function ok(){done()}
-  function fallback(){if(fell)return;fell=true;iframePost(body);setTimeout(function(){self.disabled=false;self.textContent='✅ 접수하기'},1200);setTimeout(ok,1500)}
-  if(!window.fetch){fallback();return}
-  var p;
-  try{p=fetch(FORMACTION,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body,keepalive:true})}
-  catch(e){fallback();return}
-  if(!p||!p.then){fallback();return}
-  if(p.then)p.then(function(){ok()},function(){fallback()});
-  setTimeout(function(){if(!$('done').hidden)return;if(!fell){self.disabled=false;self.textContent='✅ 접수하기'}},12000);
+  function viaFetch(){if(sent)return;sent=true;
+    if(!window.fetch){return}
+    try{
+      var p=fetch(FORMACTION,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body,keepalive:true});
+      if(p&&p.then)p.then(function(){ok()},function(){});
+    }catch(e){}
+  }
+  function viaIframe(){if(sent)return;sent=true;
+    try{iframePost(body)}catch(e){viaFetch();return}
+    setTimeout(function(){self.disabled=false;self.textContent='✅ 접수하기'},1500);
+    setTimeout(ok,1600)
+  }
+  viaIframe();
 });
 $('again').addEventListener('click',function(){$('done').hidden=true;for(var i=1;i<=3;i++)$('s'+i).hidden=false;open(3)});
 $('copy').addEventListener('click',function(){var t=text(),x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(x);
