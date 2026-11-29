@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>미추홀구 집 내놓기 매물 접수 | 숭의동 가앤부동산공인중개사사무소</title>
-<meta name="description" content="인천 미추홀구 숭의동·주안동·용현동·학익동·도화동 아파트, 빌라, 상가 집 내놓기. 버튼 몇 번이면 문자로 접수, 전화도 바로. 가앤부동산공인중개사사무소 010-8186-8816">
+<meta name="description" content="인천 미추홀구 숭의동·주안동·용현동·학익동·도화동 아파트, 빌라, 상가 집 내놓기. 버튼 몇 번이면 온라인으로 바로 접수, 문자·전화도 바로. 가앤부동산공인중개사사무소 010-8186-8816">
 <meta property="og:title" content="집 내놓기 · 가앤부동산공인중개사사무소">
 <meta property="og:description" content="버튼 3번이면 접수 끝. 전화 010-8186-8816">
 <meta property="og:type" content="website">
@@ -26,16 +26,23 @@ body{font-size:19px;padding-bottom:110px}
 .step{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px 18px;margin:14px 0;display:grid;gap:14px}
 .step.on{border-color:var(--brand)}
 .step.dim{opacity:.45}
+.step[hidden]{display:none}
 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:19px;margin-right:8px;flex:none}
 .q{display:flex;align-items:center;font-size:22px;font-weight:800;margin:0}
 .choices{display:grid;gap:10px}
 .choices button{font:inherit;font-size:22px;font-weight:700;min-height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-align:left;padding:0 18px}
 .choices button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
 .choices button[aria-pressed="true"]::after{content:" ✓"}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:17px;font-weight:700;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;cursor:pointer;line-height:1.2}
+.chips button[aria-pressed="true"]{background:var(--soft);border-color:var(--brand);color:var(--brand)}
+.chips button[aria-pressed="true"]::after{content:" ✓"}
+.lbl{display:block;font-size:19px;font-weight:800;margin:2px 0 -8px}
 input{font:inherit;font-size:21px;width:100%;min-height:62px;padding:0 16px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
-input:focus,.choices button:focus-visible,.big:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+input:focus,.choices button:focus-visible,.chips button:focus-visible,.big:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
 .hint{font-size:16px;color:var(--muted);margin:-4px 0 0}
 .big{font:inherit;display:flex;align-items:center;justify-content:center;width:100%;min-height:70px;border-radius:16px;border:0;background:var(--brand);color:#fff;font-size:23px;font-weight:800;cursor:pointer;text-decoration:none}
+.big[disabled]{opacity:.6}
 .big.sub{background:#fff;color:var(--brand);border:2px solid var(--brand)}
 .skip{font:inherit;background:none;border:0;color:var(--brand);font-size:18px;text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}
 .err{color:#a3324a;font-size:17px;font-weight:700;margin:0;min-height:0}
@@ -45,6 +52,9 @@ pre{white-space:pre-wrap;font:inherit;font-size:19px;background:var(--soft);bord
 .bar .wrap{grid-template-columns:1fr}
 .bar .btn{height:62px;font-size:21px}
 footer{font-size:14px}
+#done{border-color:var(--brand);background:#f6f1fb;text-align:center;justify-items:center;gap:12px}
+#done .q{font-size:26px;justify-content:center}
+#done p{font-size:18px}
 </style>
 <script src="inapp.js"></script>
 </head>
@@ -53,7 +63,7 @@ footer{font-size:14px}
 <main class="wrap">
   <div class="hero">
     <h1>집 내놓기</h1>
-    <p id="lead">전화 한 통이면 끝나요. 문자로 하실 분은 아래 1·2·3만 하시면 돼요.</p>
+    <p id="lead">전화 한 통이면 끝나요. 아래 1·2·3만 채우시면 온라인으로 바로 접수돼요.</p>
   </div>
 
   <div class="notice" id="inapp" hidden>
@@ -66,7 +76,7 @@ footer{font-size:14px}
     <b>010-8186-8816</b>
   </a>
 
-  <p class="or">― 또는 문자로 내놓기 ―</p>
+  <p class="or">― 또는 아래에서 바로 접수 ―</p>
 
   <section class="step on" id="s1" aria-labelledby="q1">
     <p class="q" id="q1"><span class="num">1</span>무엇을 하실 건가요?</p>
@@ -82,7 +92,13 @@ footer{font-size:14px}
     <p class="hint" id="knote" hidden></p>
     <p class="hint" id="cxnote" hidden></p>
     <input id="addr" type="text" placeholder="예) 파크메종 101동 1203호" autocomplete="street-address">
-    <p class="hint" id="ahint">아파트 이름이나 주소만 적어도 돼요.</p>
+    <div class="chips" data-name="kind" role="group" aria-label="유형 (몰라도 돼요)">
+      <button type="button" aria-pressed="false" data-v="아파트">아파트</button>
+      <button type="button" aria-pressed="false" data-v="빌라·다세대">빌라·다세대</button>
+      <button type="button" aria-pressed="false" data-v="다가구·건물">다가구·건물</button>
+      <button type="button" aria-pressed="false" data-v="상가·건물">상가·건물</button>
+    </div>
+    <p class="hint" id="ahint">아파트 이름이나 주소만 적어도 돼요. 유형은 몰라도 괜찮아요.</p>
     <p class="err" id="err2" role="alert"></p>
     <button type="button" class="big" id="next2">다음 (3번으로) ▼</button>
   </section>
@@ -91,9 +107,25 @@ footer{font-size:14px}
     <p class="q" id="q3"><label for="price" style="display:flex;align-items:center"><span class="num">3</span>원하시는 가격은요?</label></p>
     <input id="price" type="text" placeholder="예) 3억 5천 / 보증금 1000에 월 60">
     <p class="hint">모르시면 비워두셔도 돼요.</p>
-    <a class="big sendlink" id="send" href="sms:01081868816">📩 문자 보내기</a>
+    <label class="lbl" for="phone">연락처 <span style="font-weight:600;font-size:16px;color:var(--muted)">(선택)</span></label>
+    <input id="phone" type="tel" inputmode="tel" placeholder="예) 010-1234-5678" autocomplete="tel">
+    <label class="lbl" for="memo">메모 <span style="font-weight:600;font-size:16px;color:var(--muted)">(선택)</span></label>
+    <input id="memo" type="text" placeholder="방·욕실 수, 입주 가능일 등">
+    <button type="button" class="big" id="online">✅ 접수하기</button>
+    <p class="hint">누르면 바로 접수돼요. 적어주신 내용은 상담 목적으로만 쓰고, 저희 영업판(구글 시트)에 기록됩니다.</p>
+    <p class="or" style="margin:6px 0 -2px">― 또는 ―</p>
+    <a class="big sub sendlink" id="send" href="sms:01081868816">📩 문자로 보내기</a>
     <p class="hint">누르면 문자 앱이 열려요. <b>보내기(▶)</b>만 누르시면 끝!</p>
     <button type="button" class="skip" id="copy">문자 앱이 안 열리면 → 내용 복사하기</button>
+    <p class="err" id="err3" role="alert"></p>
+  </section>
+
+  <section class="step" id="done" hidden aria-live="polite">
+    <p class="q">✅ 접수됐어요</p>
+    <p>오늘 중으로 <b>010-8186-8816</b>에서 전화드릴게요.</p>
+    <p class="hint" style="text-align:center">급하시면 지금 바로 전화 주셔도 돼요.</p>
+    <a class="big" href="tel:01081868816">📞 010-8186-8816 전화하기</a>
+    <button type="button" class="skip" id="again" style="justify-self:center">내용 고쳐서 다시 접수하기</button>
   </section>
 
   <section>
@@ -123,27 +155,73 @@ try{var k=(new URLSearchParams(location.search).get('kind')||'').trim().slice(0,
 if(kind){$('lead').textContent=kind+' 접수로 오셨어요. 아래 1·2·3만 하시면 돼요.';
   var kb=$('knote');kb.hidden=false;kb.textContent='유형: '+kind;
   if(!cx){$('addr').placeholder=kph[k]||'예) 숭의동 123-4, 1층';$('ahint').textContent='주소와 층만 적어도 돼요.'}}
-function text(){var h=$('addr').value.trim();if(cx&&h.indexOf(cx)<0)h=(h?cx+' '+h:cx);
+/* 유형 칩 — 단지(?complex=)로 오면 아파트, ?kind=로 오면 그 유형이 미리 선택됨 */
+var kindSel=kind||(cx?'아파트':'');
+function setKind(v){kindSel=v;document.querySelectorAll('.chips button').forEach(function(b){
+  b.setAttribute('aria-pressed',b.getAttribute('data-v')===v?'true':'false')});upd()}
+document.querySelectorAll('.chips button').forEach(function(b){b.addEventListener('click',function(){
+  setKind(kindSel===b.getAttribute('data-v')?'':b.getAttribute('data-v'))})});
+setKind(kindSel);
+/* 접수 폼(구글 폼) — 가앤 통합 영업판 > 접수내역 탭으로 자동 기록 */
+var FORMACTION='https://docs.google.com/forms/d/e/1FAIpQLScWcoDe9gLEgpMuP2W7Xjg-XKMdc-Oue0i_aFjyo1xJkHS7KA/formResponse';
+var ENTRY={deal:'entry.1854634129',kind:'entry.1815712887',addr:'entry.559086504',price:'entry.383066987',phone:'entry.874731011',memo:'entry.111137879',src:'entry.1208152390'};
+function fullAddr(){var h=$('addr').value.trim();if(cx&&h.indexOf(cx)<0)h=(h?cx+' '+h:cx);return h}
+function text(){var h=fullAddr();
   var house=h===cx?'(동·호수 미입력)':(h||'(안 적음)');
-  return '[가앤 집 내놓기]\n'+(kind?'유형: '+kind+'\n':'')+(cx?'단지: '+cx+'\n':'')+(deal||'(선택 안 함)')+'\n'+(kind?'주소: ':'집: ')+house+'\n희망가: '+($('price').value.trim()||'상담 후 결정')}
+  return '[가앤 집 내놓기]\n'+(kindSel?'유형: '+kindSel+'\n':'')+(deal||'(선택 안 함)')+'\n'+(kindSel?'주소: ':'집: ')+house+'\n희망가: '+($('price').value.trim()||'상담 후 결정')+($('phone').value.trim()?'\n연락처: '+$('phone').value.trim():'')+($('memo').value.trim()?'\n메모: '+$('memo').value.trim():'')}
 function upd(){$('send').href='sms:01081868816'+(isIOS?'&':'?')+'body='+encodeURIComponent(text())}
 function open(n){for(var i=1;i<=3;i++){var s=$('s'+i);s.classList.toggle('on',i===n);s.classList.toggle('dim',i>n)}
   var t=$('s'+n);if(t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'});
   var inp=t.querySelector('input');if(inp)setTimeout(function(){inp.focus()},350)}
-document.querySelectorAll('.choices button').forEach(function(b){b.addEventListener('click',function(){
+document.querySelector('.choices').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b||!b.parentNode.classList.contains('choices'))return;
   b.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-  deal=b.getAttribute('data-v');upd();open(2)})});
-$('next2').addEventListener('click',function(){
-  if(!deal){open(1);return}
-  if(!$('addr').value.trim()&&!cx){$('err2').textContent=(kind?'주소를 적어주세요':'집 이름이나 주소를 적어주세요');$('addr').focus();return}
-  $('err2').textContent='';upd();open(3)});
+  deal=b.getAttribute('data-v');upd();open(2)});
+function check2(){if(!deal){open(1);return false}
+  if(!fullAddr()){$('err2').textContent=(kindSel?'주소를 적어주세요':'집 이름이나 주소를 적어주세요');$('addr').focus();return false}
+  $('err2').textContent='';return true}
+$('next2').addEventListener('click',function(){if(check2()){upd();open(3)}});
 $('addr').addEventListener('input',upd);$('price').addEventListener('input',upd);
+$('phone').addEventListener('input',upd);$('memo').addEventListener('input',upd);
 $('addr').addEventListener('keydown',function(e){if(e.key==='Enter')$('next2').click()});
-$('price').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('price').blur()}});
+$('price').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('phone').focus()}});
 $('send').addEventListener('click',function(e){
   if(!deal){e.preventDefault();open(1);return}
-  if(!$('addr').value.trim()&&!cx){e.preventDefault();open(2);$('err2').textContent=(kind?'주소를 적어주세요':'집 이름이나 주소를 적어주세요');return}
+  if(!fullAddr()){e.preventDefault();open(2);$('err2').textContent=(kindSel?'주소를 적어주세요':'집 이름이나 주소를 적어주세요');return}
   upd()},true);
+/* 온라인 접수 */
+function srcTag(){var t='/sell.html';try{t=location.pathname+location.search}catch(e){}return t.slice(0,120)}
+function fields(){var f={};f[ENTRY.deal]=deal;f[ENTRY.kind]=kindSel||'';f[ENTRY.addr]=fullAddr();
+  f[ENTRY.price]=$('price').value.trim();f[ENTRY.phone]=$('phone').value.trim();
+  f[ENTRY.memo]=$('memo').value.trim();f[ENTRY.src]=srcTag();
+  var out=[];for(var k in f)out.push(k+'='+encodeURIComponent(f[k]));return out.join('&')}
+/* no-cors fetch가 막히는 브라우저용: 숨은 iframe으로 구글 폼에 그대로 전송 */
+function iframePost(body){
+  var fr=document.createElement('iframe');fr.name='gfframe'+Date.now();fr.style.display='none';document.body.appendChild(fr);
+  var fm=document.createElement('form');fm.method='POST';fm.action=FORMACTION;fm.target=fr.name;fm.style.display='none';
+  body.split('&').forEach(function(pair){var i=pair.indexOf('=');if(i<0)return;
+    var el=document.createElement('input');el.type='hidden';
+    el.name=decodeURIComponent(pair.slice(0,i).replace(/\+/g,' '));el.value=decodeURIComponent(pair.slice(i+1).replace(/\+/g,' '));
+    fm.appendChild(el)});
+  document.body.appendChild(fm);fm.submit();
+  setTimeout(function(){fm.remove();fr.remove()},30000)}
+function done(){for(var i=1;i<=3;i++)$('s'+i).hidden=true;
+  var d=$('done');d.hidden=false;if(d.scrollIntoView)d.scrollIntoView({behavior:'smooth',block:'center'});}
+$('online').addEventListener('click',function(){
+  if(!check2())return;
+  this.disabled=true;this.textContent='접수 중…';var self=this;
+  var body=fields();var fell=false;
+  function ok(){done()}
+  function fallback(){if(fell)return;fell=true;iframePost(body);setTimeout(function(){self.disabled=false;self.textContent='✅ 접수하기'},1200);setTimeout(ok,1500)}
+  if(!window.fetch){fallback();return}
+  var p;
+  try{p=fetch(FORMACTION,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body,keepalive:true})}
+  catch(e){fallback();return}
+  if(!p||!p.then){fallback();return}
+  if(p.then)p.then(function(){ok()},function(){fallback()});
+  setTimeout(function(){if(!$('done').hidden)return;if(!fell){self.disabled=false;self.textContent='✅ 접수하기'}},12000);
+});
+$('again').addEventListener('click',function(){$('done').hidden=true;for(var i=1;i<=3;i++)$('s'+i).hidden=false;open(3)});
 $('copy').addEventListener('click',function(){var t=text(),x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(x);
   if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){});this.textContent='✅ 복사됐어요 · 문자에 붙여넣어 010-8186-8816으로 보내주세요'});
 upd();
