@@ -165,6 +165,7 @@ setKind(kindSel);
 /* 접수 폼(구글 폼) — 가앤 통합 영업판 > 접수내역 탭으로 자동 기록 */
 var FORMACTION='https://docs.google.com/forms/d/e/1FAIpQLScWcoDe9gLEgpMuP2W7Xjg-XKMdc-Oue0i_aFjyo1xJkHS7KA/formResponse';
 var ENTRY={deal:'entry.1854634129',kind:'entry.1815712887',addr:'entry.559086504',price:'entry.383066987',phone:'entry.874731011',memo:'entry.111137879',src:'entry.1208152390'};
+var DEALMAP={'매매(팔기)':'매매','전세 놓기':'전세','월세 놓기':'월세'};
 function fullAddr(){var h=$('addr').value.trim();if(cx&&h.indexOf(cx)<0)h=(h?cx+' '+h:cx);return h}
 function text(){var h=fullAddr();
   var house=h===cx?'(동·호수 미입력)':(h||'(안 적음)');
@@ -191,7 +192,7 @@ $('send').addEventListener('click',function(e){
   upd()},true);
 /* 온라인 접수 */
 function srcTag(){var t='/sell.html';try{t=location.pathname+location.search}catch(e){}return t.slice(0,120)}
-function fields(){var f={};f[ENTRY.deal]=deal;f[ENTRY.kind]=kindSel||'';f[ENTRY.addr]=fullAddr();
+function fields(){var f={};f[ENTRY.deal]=DEALMAP[deal]||deal;f[ENTRY.kind]=kindSel||'';f[ENTRY.addr]=fullAddr();
   f[ENTRY.price]=$('price').value.trim();f[ENTRY.phone]=$('phone').value.trim();
   f[ENTRY.memo]=$('memo').value.trim();f[ENTRY.src]=srcTag();
   var out=[];for(var k in f)out.push(k+'='+encodeURIComponent(f[k]));return out.join('&')}
