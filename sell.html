@@ -117,7 +117,8 @@ var deal='';function $(id){return document.getElementById(id)}
 var cx='';try{cx=(new URLSearchParams(location.search).get('complex')||'').trim().slice(0,40)}catch(e){}
 if(cx){var nb=$('cxnote');nb.hidden=false;nb.textContent=cx+'에서 오셨네요. 동·호수만 더 적어주시면 돼요.';$('addr').placeholder='예) 101동 1203호'}
 function text(){var h=$('addr').value.trim();if(cx&&h.indexOf(cx)<0)h=(h?cx+' '+h:cx);
-  return '[가앤 집 내놓기]\n'+(cx?'단지: '+cx+'\n':'')+(deal||'(선택 안 함)')+'\n집: '+(h||'(안 적음)')+'\n희망가: '+($('price').value.trim()||'상담 후 결정')}
+  var house=h===cx?'(동·호수 미입력)':(h||'(안 적음)');
+  return '[가앤 집 내놓기]\n'+(cx?'단지: '+cx+'\n':'')+(deal||'(선택 안 함)')+'\n집: '+house+'\n희망가: '+($('price').value.trim()||'상담 후 결정')}
 function upd(){$('send').href='sms:01081868816'+(isIOS?'&':'?')+'body='+encodeURIComponent(text())}
 function open(n){for(var i=1;i<=3;i++){var s=$('s'+i);s.classList.toggle('on',i===n);s.classList.toggle('dim',i>n)}
   var t=$('s'+n);if(t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'});
