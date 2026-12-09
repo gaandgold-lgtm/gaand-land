@@ -18,6 +18,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "RealEstateAgent", "name": "가앤부동산공인중개사사무소", "url": "https://land.gaandgold.co.kr/", "telephone": "+82-10-8186-8816", "image": "https://land.gaandgold.co.kr/og.png", "address": {"@type": "PostalAddress", "streetAddress": "새천년로5번길 45, 진영 B01호", "addressLocality": "미추홀구", "addressRegion": "인천광역시", "addressCountry": "KR"}, "areaServed": ["인천 미추홀구 숭의동", "인천 미추홀구", "인천 송림동"]}</script>
 <link rel="canonical" href="https://land.gaandgold.co.kr/">
 <link rel="stylesheet" href="style.css">
+<style>.bar .wrap{grid-template-columns:1.3fr .9fr 1.1fr}.bar .btn{font-size:15px}</style>
 <script src="inapp.js"></script>
 </head>
 <body>
@@ -27,12 +28,13 @@
   <div class="hero">
     <span class="tag">인천 미추홀구 숭의동</span>
     <h1>집 내놓기, 집 구하기<br>전화 한 통이면 됩니다</h1>
-    <p>숭의동을 중심으로 미추홀구 아파트·빌라·원룸·상가의 매매, 전세, 월세를 도와드립니다. 복잡한 접수 없이 바로 전화 주세요.</p>
+    <p>숭의동을 중심으로 미추홀구 아파트·빌라·원룸·상가의 매매, 전세, 월세를 도와드립니다. 전화가 어려운 시간에는 1분 온라인 접수로 맡기셔도 됩니다.</p>
     <div class="btns">
       <a class="btn call" href="tel:01081868816">📞 지금 전화 상담하기</a>
+      <a class="btn accent" href="sell.html">📝 1분 비대면 매물 접수하기</a>
       <a class="btn sms" href="sms:01081868816">💬 문자로 문의하기</a>
-      <a class="btn sms" href="sell.html">📩 집 내놓기 1분 접수</a>
     </div>
+    <p class="hero-note">밤·새벽에도 전화 없이 접수할 수 있어요. 무엇을 하실지·집 위치·희망가·연락처·집주인 성함만 있으면 1분이면 끝납니다.</p>
   </div>
 
   <section>
@@ -80,6 +82,13 @@
     <script>document.getElementById('q').addEventListener('input',e=>{const v=e.target.value.trim();document.querySelectorAll('#danji .dlist a').forEach(a=>{a.hidden=v&&!a.dataset.k.includes(v)})})</script>
   </section>
 
+  <section id="apply">
+    <h2>전화가 부담스러우실 때</h2>
+    <div class="card"><b>1분 비대면 매물 접수</b><p>밤이나 새벽에도 괜찮습니다. 매매·전세·월세 중 무엇인지, 집 위치, 희망가, 연락처, 집주인 성함만 적으시면 바로 접수됩니다. 접수되면 그날 안으로 연락드립니다.</p></div>
+    <a class="btn accent" href="sell.html" style="margin-top:8px">📝 1분 비대면 매물 접수하기</a>
+    <p class="note">매물 접수 후 시세 확인, 광고 동의, 등기 확인까지 순서대로 안내해 드립니다.</p>
+  </section>
+
   <section>
     <h2>사무소 정보</h2>
     <dl class="info">
@@ -95,8 +104,9 @@
 <footer><div class="wrap"><div style="margin-bottom:6px"><a href="sell.html" style="color:inherit;text-decoration:underline">집 내놓기</a> · <a href="card.html" style="color:inherit;text-decoration:underline">대표 명함</a> · <a href="links.html" style="color:inherit;text-decoration:underline">가앤 전체 메뉴</a></div>© 가앤부동산공인중개사사무소 · 인천 미추홀구 숭의동</div></footer>
 
 <div class="bar"><div class="wrap">
-  <a class="btn call" href="tel:01081868816">📞 전화 상담</a>
+  <a class="btn call" href="tel:01081868816">📞 전화</a>
   <a class="btn sms" href="sms:01081868816">💬 문자</a>
+  <a class="btn accent" href="sell.html">📝 1분 접수</a>
 </div></div>
 
 

@@ -63,7 +63,7 @@ footer{font-size:14px}
 <main class="wrap">
   <div class="hero">
     <h1>집 내놓기</h1>
-    <p id="lead">전화 한 통이면 끝나요. 아래 1·2·3만 채우시면 온라인으로 바로 접수돼요.</p>
+    <p id="lead">전화 한 통이면 끝나요. 밤·새벽처럼 전화가 어려운 때는 아래 1·2·3만 채우면 온라인으로 바로 접수돼요.</p>
   </div>
 
   <div class="notice" id="inapp" hidden>
@@ -109,10 +109,13 @@ footer{font-size:14px}
     <p class="hint">모르시면 비워두셔도 돼요.</p>
     <label class="lbl" for="phone">연락처 <span style="font-weight:600;font-size:16px;color:var(--muted)">(선택)</span></label>
     <input id="phone" type="tel" inputmode="tel" placeholder="예) 010-1234-5678" autocomplete="tel">
+    <label class="lbl" for="owner">집주인 성함 <span style="font-weight:600;font-size:16px;color:var(--muted)">(필수)</span></label>
+    <input id="owner" type="text" placeholder="예) 김가현" autocomplete="name">
+    <p class="hint">등기 확인과 광고 동의 확인에 써요. 집주인과 다른 분이 접수하시면 관계도 메모에 적어주세요.</p>
     <label class="lbl" for="memo">메모 <span style="font-weight:600;font-size:16px;color:var(--muted)">(선택)</span></label>
     <input id="memo" type="text" placeholder="방·욕실 수, 입주 가능일 등">
     <button type="button" class="big" id="online">✅ 접수하기</button>
-    <p class="hint">누르면 바로 접수돼요. 적어주신 내용은 상담 목적으로만 쓰고, 저희 영업판(구글 시트)에 기록됩니다.</p>
+    <p class="hint">누르면 바로 접수돼요. 적어주신 성함·연락처는 상담 목적으로만 쓰고, 저희 영업판(구글 시트)에 기록됩니다.</p>
     <p class="or" style="margin:6px 0 -2px">― 또는 ―</p>
     <a class="big sub sendlink" id="send" href="sms:01081868816">📩 문자로 보내기</a>
     <p class="hint">누르면 문자 앱이 열려요. <b>보내기(▶)</b>만 누르시면 끝!</p>
@@ -180,7 +183,7 @@ var DEALMAP={'매매(팔기)':'매매','전세 놓기':'전세','월세 놓기':
 function fullAddr(){var h=$('addr').value.trim();if(cx&&h.indexOf(cx)<0)h=(h?cx+' '+h:cx);return h}
 function text(){var h=fullAddr();
   var house=h===cx?'(동·호수 미입력)':(h||'(안 적음)');
-  return '[가앤 집 내놓기]\n'+(kindSel?'유형: '+kindSel+'\n':'')+(deal||'(선택 안 함)')+'\n'+(kindSel?'주소: ':'집: ')+house+'\n희망가: '+($('price').value.trim()||'상담 후 결정')+($('phone').value.trim()?'\n연락처: '+$('phone').value.trim():'')+($('memo').value.trim()?'\n메모: '+$('memo').value.trim():'')}
+  return '[가앤 집 내놓기]\n'+(kindSel?'유형: '+kindSel+'\n':'')+(deal||'(선택 안 함)')+'\n'+(kindSel?'주소: ':'집: ')+house+'\n희망가: '+($('price').value.trim()||'상담 후 결정')+($('phone').value.trim()?'\n연락처: '+$('phone').value.trim():'')+($('owner').value.trim()?'\n집주인: '+$('owner').value.trim():'')+($('memo').value.trim()?'\n메모: '+$('memo').value.trim():'')}
 function upd(){$('send').href='sms:01081868816'+(isIOS?'&':'?')+'body='+encodeURIComponent(text())}
 function open(n){for(var i=1;i<=3;i++){var s=$('s'+i);s.classList.toggle('on',i===n);s.classList.toggle('dim',i>n)}
   var t=$('s'+n);if(t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'});
@@ -194,20 +197,29 @@ function check2(){if(!deal){open(1);return false}
   $('err2').textContent='';return true}
 $('next2').addEventListener('click',function(){if(check2()){upd();open(3)}});
 $('addr').addEventListener('input',upd);$('price').addEventListener('input',upd);
-$('phone').addEventListener('input',upd);$('memo').addEventListener('input',upd);
+$('phone').addEventListener('input',upd);$('owner').addEventListener('input',function(){$('err3').textContent='';upd()});
+$('memo').addEventListener('input',upd);
 $('addr').addEventListener('keydown',function(e){if(e.key==='Enter')$('next2').click()});
 $('price').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('phone').focus()}});
+$('phone').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('owner').focus()}});
+$('owner').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('memo').focus()}});
 $('send').addEventListener('click',function(e){
   if(!deal){e.preventDefault();open(1);return}
   if(!fullAddr()){e.preventDefault();open(2);$('err2').textContent=(kindSel?'주소를 적어주세요':'집 이름이나 주소를 적어주세요');return}
   upd()},true);
 /* 온라인 접수 */
 function srcTag(){var t='/sell.html';try{t=location.pathname+location.search}catch(e){}return t.slice(0,120)}
+function memoOut(){
+  /* 구글 폼에는 소유주명 문항이 따로 없어서, 메모 맨 앞에 '소유주: 성함'으로 붙여 보낸다.
+     이렇게 하면 접수내역 시트의 메모 칸과 메일 알림에 소유주명이 그대로 남는다. */
+  var o=$('owner').value.trim(),m=$('memo').value.trim(),s=o?'소유주: '+o:'';
+  if(s&&m)return s+' / '+m;
+  return s||m}
 function fields(){
   /* 값이 없는 선택 항목은 아예 보내지 않는다 — 빈 값이 들어가면 구글 폼이 응답을 거절할 수 있음 */
   var pairs=[[ENTRY.deal,DEALMAP[deal]||deal],[ENTRY.kind,kindSel||''],[ENTRY.addr,fullAddr()],
     [ENTRY.price,$('price').value.trim()],[ENTRY.phone,$('phone').value.trim()],
-    [ENTRY.memo,$('memo').value.trim()],[ENTRY.src,srcTag()]];
+    [ENTRY.memo,memoOut()],[ENTRY.src,srcTag()]];
   var out=[];for(var i=0;i<pairs.length;i++){if(pairs[i][1]==='')continue;
     out.push(pairs[i][0]+'='+encodeURIComponent(pairs[i][1]))}
   return out.join('&')}
@@ -225,6 +237,8 @@ function done(){for(var i=1;i<=3;i++)$('s'+i).hidden=true;
   var d=$('done');d.hidden=false;if(d.scrollIntoView)d.scrollIntoView({behavior:'smooth',block:'center'});}
 $('online').addEventListener('click',function(){
   if(!check2())return;
+  if(!$('owner').value.trim()){$('err3').textContent='집주인 성함을 적어주세요. 등기 확인과 상담에 꼭 필요해요.';$('owner').focus();return}
+  $('err3').textContent='';
   this.disabled=true;this.textContent='접수 중…';var self=this;
   var body=fields();var sent=false;
   function ok(){done()}

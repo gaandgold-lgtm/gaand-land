@@ -16,6 +16,8 @@ h1{font-size:28px;font-weight:800;line-height:1.35;letter-spacing:-.8px;margin-b
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:58px;border-radius:14px;font-size:17px;font-weight:700;text-decoration:none;letter-spacing:-.3px}
 .call{background:var(--brand);color:#fff;box-shadow:0 8px 22px rgba(74,47,107,.22)}
 .sms{background:var(--card);color:var(--brand);border:1.5px solid var(--brand2)}
+.accent{background:var(--brand2);color:var(--brand);border:1.5px solid var(--brand);box-shadow:0 8px 22px rgba(184,154,214,.4)}
+.hero .hero-note{font-size:14px;color:var(--muted);margin-top:10px}
 section{padding:26px 0;border-top:1px solid var(--line)}
 h2{font-size:19px;font-weight:700;letter-spacing:-.5px;margin-bottom:14px}
 h3{font-weight:700;color:var(--brand)}
