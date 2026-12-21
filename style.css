@@ -237,7 +237,7 @@ footer a{color:inherit}
    홈(index.html · body.ed-home) 전용 에디토리얼 레이아웃
    ========================================================= */
 body.ed-home .btns{grid-template-columns:1fr 1fr}
-body.ed-home .btn.call{
+body.ed-home .btns .btn.call{
   grid-column:1 / -1;
   height:54px;
   font-size:15.5px;
