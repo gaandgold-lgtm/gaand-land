@@ -8,7 +8,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 ALIGNED="$(mktemp --suffix=.apk)"
 "$BT/zipalign" -f -p 4 "$IN" "$ALIGNED"
-OLD=(--ks "$HERE/../callback-app/gaand.jks" --ks-key-alias gaand --ks-pass pass:gaand1234 --key-pass pass:gaand1234)
+OLD_KS="${OLD_KEYSTORE_PATH:-$HERE/../build/keys/gaand.jks}"
+OLD=(--ks "$OLD_KS" --ks-key-alias gaand --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD)
 if [ -n "${SIGN_KEY_B64:-}" ] && [ -n "${SIGN_KEY_PASS:-}" ]; then
   NEW="$(mktemp --suffix=.p12)"
   printf %s "$SIGN_KEY_B64" | tr -d ' \r\n' | base64 -d > "$NEW"
